@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แดชบอร์ดโครงการโซลาร์ภาคประชาชน | การไฟฟ้ากิ่งอำเภอบัวลาย (กฟฉ.3)</title>
+    
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pea: {
+                            purple: '#74045F',
+                            dark: '#520243',
+                            light: '#9B1D84',
+                            soft: '#F8EEF6',
+                            gold: '#C7911B',
+                            goldLight: '#E5B84B',
+                            bg: '#F4F6F9'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- SheetJS (xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #F4F6F9;
+            font-family: 'Sarabun', sans-serif;
+            color: #1F2937;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .pea-gradient {
+            background: linear-gradient(135deg, #74045F 0%, #4A023D 100%);
+        }
+        .gold-bar {
+            background: linear-gradient(90deg, #C7911B 0%, #E5B84B 50%, #C7911B 100%);
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(116, 4, 95, 0.12), 0 8px 10px -6px rgba(116, 4, 95, 0.08);
+        }
+        /* Custom Scrollbar for tables */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-full-width {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .card-hover:hover {
+                transform: none !important;
+                box-shadow: none !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+                border: 1px solid #E5E7EB !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Header Section -->
+    <header class="pea-gradient text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Title & Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-md shrink-0 border-2 border-pea-gold">
+                        <!-- Custom Inline SVG Logo representing PEA Solar -->
+                        <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="32" cy="32" r="28" fill="#74045F"/>
+                            <path d="M32 10V16M32 48V54M10 32H16M48 32H54M16.44 16.44L20.68 20.68M43.32 43.32L47.56 47.56M47.56 16.44L43.32 20.68M20.68 43.32L16.44 47.56" stroke="#C7911B" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="32" cy="32" r="11" fill="#E5B84B"/>
+                            <path d="M33 23L27 33H32L31 41L37 31H32L33 23Z" fill="#74045F"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-lg sm:text-2xl font-bold tracking-wide leading-tight">
+                                แดชบอร์ดโครงการ "โซลาร์ภาคประชาชน"
+                            </h1>
+                            <span class="bg-pea-gold text-white text-xs font-semibold px-2.5 py-0.5 rounded-full shadow-sm">
+                                กฟฉ.3
+                            </span>
+                        </div>
+                        <p class="text-sm text-purple-100 mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span><i class="fa-solid fa-building-columns mr-1 text-pea-goldLight"></i>การไฟฟ้ากิ่งอำเภอบัวลาย</span>
+                            <span id="last-updated-badge" class="inline-flex items-center gap-1.5 bg-white/15 border border-pea-goldLight/40 text-white text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                <i class="fa-regular fa-clock text-pea-goldLight"></i>
+                                <span id="last-updated-text">อัปเดตล่าสุด: 24/12/2569 17:34 น.</span>
+                            </span>
+                            <span id="data-source-badge" class="inline-flex items-center gap-1.5 bg-amber-500/20 border border-amber-300/40 text-amber-100 text-xs px-2.5 py-0.5 rounded-full">
+                                <span id="data-source-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                                <span id="data-source-text">ข้อมูลจำลองเริ่มต้น (24 ธ.ค. 2569)</span>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button onclick="openSettingsModal()" class="inline-flex items-center gap-2 bg-pea-gold hover:bg-pea-goldLight text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-md transition-colors">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>ตั้งค่า Google Sheet / API</span>
+                    </button>
+                    <button onclick="refreshFromGoogleSheet()" id="btn-refresh" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-md transition-colors">
+                        <i id="refresh-icon" class="fa-solid fa-rotate"></i>
+                        <span>รีเฟรชข้อมูล</span>
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/30 font-heading font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition-colors">
+                        <i class="fa-solid fa-print"></i>
+                        <span>พิมพ์ / PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Decorative Gold Line -->
+        <div class="h-1.5 w-full gold-bar"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 print-full-width">
+        
+        <!-- 1. KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <!-- Card 1: Total -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-pea-purple card-hover flex flex-col justify-between">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">ยอดผู้สนใจ/ดำเนินการทั้งหมด</p>
+                        <h3 class="text-3xl font-bold text-pea-purple mt-1 font-heading"><span id="kpi-total">60</span> <span class="text-base font-normal text-gray-600">ราย</span></h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-pea-soft text-pea-purple flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gray-100 text-xs text-gray-500 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-info text-pea-purple"></i> ข้อมูลรวมทุกสถานะ
+                </div>
+            </div>
+
+            <!-- Card 2: Success -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-500 card-hover flex flex-col justify-between">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">ลงทะเบียนสำเร็จ</p>
+                        <h3 class="text-3xl font-bold text-emerald-600 mt-1 font-heading"><span id="kpi-success">39</span> <span class="text-base font-normal text-gray-600">ราย</span></h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gray-100 text-xs font-semibold text-emerald-700 flex items-center justify-between">
+                    <span><i class="fa-solid fa-bolt mr-1"></i>ขนาดรวม <span id="kpi-kw">119</span> kW</span>
+                    <span id="kpi-success-pct" class="bg-emerald-100 px-2 py-0.5 rounded-full">65.0%</span>
+                </div>
+            </div>
+
+            <!-- Card 3: Failed -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-rose-500 card-hover flex flex-col justify-between">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">ตรวจสิทธิ์ไม่ผ่าน</p>
+                        <h3 class="text-3xl font-bold text-rose-600 mt-1 font-heading"><span id="kpi-failed">18</span> <span class="text-base font-normal text-gray-600">ราย</span></h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gray-100 text-xs text-rose-700 flex items-center justify-between">
+                    <span>R1: <span id="kpi-r1">17</span> ราย | R2: <span id="kpi-r2">1</span> ราย</span>
+                    <span id="kpi-failed-pct" class="bg-rose-100 px-2 py-0.5 rounded-full font-semibold">30.0%</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Passed Not Registered -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-amber-500 card-hover flex flex-col justify-between">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">ผ่านแล้ว ยังไม่ลงทะเบียน</p>
+                        <h3 class="text-3xl font-bold text-amber-600 mt-1 font-heading"><span id="kpi-pending">2</span> <span class="text-base font-normal text-gray-600">ราย</span></h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gray-100 text-xs text-amber-700 flex items-center justify-between">
+                    <span>รอการติดตามผล</span>
+                    <span id="kpi-pending-pct" class="bg-amber-100 px-2 py-0.5 rounded-full font-semibold">3.3%</span>
+                </div>
+            </div>
+
+            <!-- Card 5: Cancelled -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-gray-400 card-hover flex flex-col justify-between">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">ยกเลิกสิทธิ</p>
+                        <h3 class="text-3xl font-bold text-gray-600 mt-1 font-heading"><span id="kpi-cancelled">1</span> <span class="text-base font-normal text-gray-600">ราย</span></h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gray-100 text-xs text-gray-500 flex items-center justify-between">
+                    <span>ข้อมูลไม่ถูกต้อง</span>
+                    <span id="kpi-cancelled-pct" class="bg-gray-100 px-2 py-0.5 rounded-full font-semibold">1.7%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Interactive Charts Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Chart 1: Status Doughnut -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-pea-purple flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-pea-gold"></i>
+                        สัดส่วนสถานะผู้ลงทะเบียนทั้งหมด (<span id="chart-total-label">60</span> ราย)
+                    </h2>
+                </div>
+                <div class="relative h-64 w-full flex justify-center">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Provider Selection Bar -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-pea-purple flex items-center gap-2">
+                        <i class="fa-solid fa-chart-column text-pea-gold"></i>
+                        แนวทางการเลือกผู้ให้บริการ (กลุ่มสำเร็จ <span id="chart-success-label-1">39</span> ราย)
+                    </h2>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="providerChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 3: Energy Selling Mode -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-pea-purple flex items-center gap-2">
+                        <i class="fa-solid fa-plug-circle-bolt text-pea-gold"></i>
+                        รูปแบบการขายไฟ (กลุ่มสำเร็จ <span id="chart-success-label-2">39</span> ราย)
+                    </h2>
+                </div>
+                <div class="relative h-64 w-full flex justify-center">
+                    <canvas id="sellingChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 4: Failure Reasons Bar -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold text-pea-purple flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
+                        สาเหตุที่ไม่ผ่านการตรวจสิทธิ์ (<span id="chart-failed-label">18</span> ราย)
+                    </h2>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="failureChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Tabbed Data Tables Section -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden page-break">
+            <!-- Tabs Header -->
+            <div class="bg-gray-50 border-b border-gray-200 px-4 pt-3 flex flex-wrap gap-1 sm:gap-2 no-print" role="tablist">
+                <button onclick="switchTab('success')" id="tab-btn-success" class="tab-btn px-4 py-2.5 text-sm font-heading font-semibold rounded-t-xl border-t border-l border-r border-pea-purple bg-white text-pea-purple -mb-px transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                    <span>ลงทะเบียนสำเร็จ</span>
+                    <span id="badge-success" class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full">39</span>
+                </button>
+                <button onclick="switchTab('failed')" id="tab-btn-failed" class="tab-btn px-4 py-2.5 text-sm font-heading font-medium rounded-t-xl border-t border-l border-r border-transparent text-gray-600 hover:text-pea-purple hover:bg-gray-100 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-circle-xmark text-rose-500"></i>
+                    <span>ตรวจสิทธิ์ไม่ผ่าน</span>
+                    <span id="badge-failed" class="bg-rose-100 text-rose-700 text-xs px-2 py-0.5 rounded-full">18</span>
+                </button>
+                <button onclick="switchTab('pending')" id="tab-btn-pending" class="tab-btn px-4 py-2.5 text-sm font-heading font-medium rounded-t-xl border-t border-l border-r border-transparent text-gray-600 hover:text-pea-purple hover:bg-gray-100 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-hourglass-half text-amber-500"></i>
+                    <span>ผ่านแล้ว ยังไม่ลงทะเบียน</span>
+                    <span id="badge-pending" class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full">2</span>
+                </button>
+                <button onclick="switchTab('cancelled')" id="tab-btn-cancelled" class="tab-btn px-4 py-2.5 text-sm font-heading font-medium rounded-t-xl border-t border-l border-r border-transparent text-gray-600 hover:text-pea-purple hover:bg-gray-100 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-ban text-gray-500"></i>
+                    <span>ยกเลิกสิทธิ</span>
+                    <span id="badge-cancelled" class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full">1</span>
+                </button>
+            </div>
+
+            <!-- Search & Filter Toolbar -->
+            <div class="p-4 border-b border-gray-100 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="search-input" oninput="renderActiveTable()" placeholder="ค้นหา CA, รหัสเครื่องวัด, สาเหตุ..." 
+                        class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pea-purple/30 focus:border-pea-purple transition-all">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Dynamic Filter Dropdown -->
+                    <select id="filter-select" onchange="renderActiveTable()" class="text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-pea-purple/30 focus:border-pea-purple">
+                        <option value="ALL">แสดงทั้งหมด</option>
+                    </select>
+                    <span id="row-count-info" class="text-xs text-gray-500 font-medium px-2">แสดง 0 รายการ</span>
+                </div>
+            </div>
+
+            <!-- Table Containers -->
+            <div class="overflow-x-auto custom-scrollbar">
+                <!-- Tab 1: Success -->
+                <div id="tab-content-success" class="tab-content">
+                    <div class="hidden print:block px-4 py-2 bg-pea-soft font-heading font-bold text-pea-purple">1. รายชื่อผู้ลงทะเบียนสำเร็จ (39 ราย)</div>
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-pea-purple text-white font-heading text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3 text-center">ลำดับ</th>
+                                <th class="px-4 py-3">วันลงทะเบียน</th>
+                                <th class="px-4 py-3">สถานะ</th>
+                                <th class="px-4 py-3 text-right">ขนาด (kW)</th>
+                                <th class="px-4 py-3 text-center">ขายไฟ</th>
+                                <th class="px-4 py-3">ผู้ให้บริการที่เลือก</th>
+                                <th class="px-4 py-3">ชื่อผู้ให้บริการ</th>
+                                <th class="px-4 py-3">CA</th>
+                                <th class="px-4 py-3">รหัสเครื่องวัด (PEA No.)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-success" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+
+                <!-- Tab 2: Failed -->
+                <div id="tab-content-failed" class="tab-content hidden">
+                    <div class="hidden print:block px-4 py-2 bg-rose-50 font-heading font-bold text-rose-700 mt-4">2. รายชื่อผู้ตรวจสิทธิ์ไม่ผ่าน (18 ราย)</div>
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-pea-purple text-white font-heading text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3 text-center">ลำดับ</th>
+                                <th class="px-4 py-3">ตรวจครั้งแรก</th>
+                                <th class="px-4 py-3">ตรวจล่าสุด</th>
+                                <th class="px-4 py-3 text-center">จำนวนครั้ง</th>
+                                <th class="px-4 py-3">กลุ่มสาเหตุ</th>
+                                <th class="px-4 py-3">สาเหตุ</th>
+                                <th class="px-4 py-3 text-center">รหัสกฎ</th>
+                                <th class="px-4 py-3">ผลการติดตาม</th>
+                                <th class="px-4 py-3">CA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-failed" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+
+                <!-- Tab 3: Pending -->
+                <div id="tab-content-pending" class="tab-content hidden">
+                    <div class="hidden print:block px-4 py-2 bg-amber-50 font-heading font-bold text-amber-700 mt-4">3. รายชื่อผู้ผ่านแล้ว ยังไม่ลงทะเบียน (2 ราย)</div>
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-pea-purple text-white font-heading text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3 text-center">ลำดับ</th>
+                                <th class="px-4 py-3">ผ่านเมื่อวันที่</th>
+                                <th class="px-4 py-3 text-center">ผ่านมาแล้ว (วัน)</th>
+                                <th class="px-4 py-3">ช่องทาง</th>
+                                <th class="px-4 py-3">ผลการติดตาม</th>
+                                <th class="px-4 py-3">CA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-pending" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+
+                <!-- Tab 4: Cancelled -->
+                <div id="tab-content-cancelled" class="tab-content hidden">
+                    <div class="hidden print:block px-4 py-2 bg-gray-100 font-heading font-bold text-gray-700 mt-4">4. รายชื่อผู้ยกเลิกสิทธิ (1 ราย)</div>
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-pea-purple text-white font-heading text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3 text-center">ลำดับ</th>
+                                <th class="px-4 py-3">เลขที่ลงทะเบียน</th>
+                                <th class="px-4 py-3">วันลงทะเบียน</th>
+                                <th class="px-4 py-3">วันยกเลิก</th>
+                                <th class="px-4 py-3">เหตุผล</th>
+                                <th class="px-4 py-3">สถานะการลงใหม่</th>
+                                <th class="px-4 py-3">CA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-cancelled" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-auto py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+            <p>© 2569 การไฟฟ้าส่วนภูมิภาค (PEA) • การไฟฟ้ากิ่งอำเภอบัวลาย (กฟฉ.3)</p>
+            <p>โครงการโซลาร์ภาคประชาชน | เชื่อมต่อฐานข้อมูล Google Sheet แบบเรียลไทม์</p>
+        </div>
+    </footer>
+
+    <!-- Google Sheet Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="pea-gradient text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-table text-pea-goldLight text-xl"></i>
+                    <h3 class="font-heading font-bold text-lg">ตั้งค่าเชื่อมต่อฐานข้อมูล Google Sheet</h3>
+                </div>
+                <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-5">
+                <div>
+                    <label for="gas-url-input" class="block text-sm font-heading font-semibold text-gray-700 mb-1.5">
+                        ลิงก์ Google Apps Script Web App URL
+                    </label>
+                    <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                        class="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-pea-purple/30 focus:border-pea-purple font-mono">
+                    <p class="text-xs text-gray-500 mt-1.5">
+                        <i class="fa-solid fa-circle-info text-pea-purple mr-1"></i>
+                        ระบบจะบันทึกลิงก์ไว้ในเบราว์เซอร์ (localStorage) และดึงข้อมูลอัตโนมัติพร้อมวันที่อัปเดตล่าสุดจากชีต <b>เงื่อนไข</b>
+                    </p>
+                </div>
+
+                <!-- Collapsible Apps Script Code -->
+                <div class="border border-gray-200 rounded-xl overflow-hidden">
+                    <button type="button" onclick="toggleGasCode()" class="w-full px-4 py-3 bg-gray-50 hover:bg-gray-100 flex items-center justify-between text-sm font-heading font-semibold text-pea-purple transition-colors">
+                        <span><i class="fa-solid fa-code mr-2 text-pea-gold"></i>ดูโค้ด Google Apps Script (สำหรับนำไป Deploy ใน Google Sheet)</span>
+                        <i id="gas-code-chevron" class="fa-solid fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div id="gas-code-container" class="hidden border-t border-gray-200 bg-gray-900 p-4 relative">
+                        <button type="button" onclick="copyGasCode()" class="absolute top-3 right-3 bg-pea-gold hover:bg-pea-goldLight text-white text-xs font-heading px-3 py-1.5 rounded-lg shadow-sm transition-colors">
+                            <i class="fa-regular fa-copy mr-1"></i>คัดลอกโค้ด
+                        </button>
+                        <pre id="gas-code-text" class="text-xs text-emerald-300 font-mono overflow-x-auto leading-relaxed pr-24">function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  
+  function readSheet(name) {
+    var sheet = ss.getSheetByName(name);
+    if (!sheet) return [];
+    var data = sheet.getDataRange().getDisplayValues();
+    if (data.length &lt; 2) return [];
+    var headers = data[0];
+    var rows = [];
+    for (var i = 1; i &lt; data.length; i++) {
+      var obj = {};
+      for (var j = 0; j &lt; headers.length; j++) {
+        obj[headers[j].trim()] = data[i][j];
+      }
+      rows.push(obj);
+    }
+    return rows;
+  }
+
+  // ดึงวันที่และเวลาอัปเดตล่าสุดจากชีต 'เงื่อนไข'
+  var updateTime = '';
+  var metaSheet = ss.getSheetByName('เงื่อนไข');
+  if (metaSheet) {
+    var metaData = metaSheet.getDataRange().getDisplayValues();
+    for (var r = 0; r &lt; metaData.length; r++) {
+      if (metaData[r][0] &amp;&amp; metaData[r][0].toString().includes('เวลา')) {
+        updateTime = metaData[r][1];
+        break;
+      }
+    }
+    if (!updateTime &amp;&amp; metaData.length &gt; 1) {
+      updateTime = metaData[1][1] || '';
+    }
+  }
+
+  var result = {
+    updateTime: updateTime || Utilities.formatDate(new Date(), 'GMT+7', 'dd/MM/yyyy HH:mm'),
+    success: readSheet('ลงทะเบียนสำเร็จ'),
+    failed: readSheet('ตรวจสิทธิ์ไม่ผ่าน'),
+    pending: readSheet('ผ่านแล้ว ยังไม่ลงทะเบียน'),
+    cancelled: readSheet('ยกเลิกสิทธิ'),
+    summary: readSheet('สรุป')
+  };
+
+  return ContentService
+    .createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="clearSavedUrl()" class="text-xs text-rose-600 hover:underline font-medium">
+                    <i class="fa-regular fa-trash-can mr-1"></i>ล้างลิงก์และใช้ข้อมูลเริ่มต้น
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeSettingsModal()" class="px-4 py-2 text-sm font-heading text-gray-600 hover:bg-gray-200 rounded-xl transition-colors">
+                        ยกเลิก
+                    </button>
+                    <button onclick="saveAndFetchUrl()" class="px-5 py-2 text-sm font-heading font-semibold bg-pea-purple hover:bg-pea-dark text-white rounded-xl shadow-md transition-colors">
+                        <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>บันทึกและดึงข้อมูล
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ============================================================
+        // 1. ข้อมูลตั้งต้น (Mock/Actual Data จากสรุปยอด 60 รายการ)
+        // ============================================================
+        let dashboardData = {
+            // แท็บ 1: ลงทะเบียนสำเร็จ (39 ราย, รวม 119 kW)
+            // ผู้ให้บริการ: จ้างผู้ให้บริการโดยตรง 29, ติดตั้งกับ กฟภ. 4, ยังไม่ได้วางแผน 6
+            // ขายไฟ: ขายไฟ 32, ไม่ขายไฟ 1, ไม่ระบุ 6
+            success: [
+                { regDate: '24/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 5, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท โซลาร์เทค จำกัด', ca: '020014164240', peaNo: '6300891120' },
+                { regDate: '23/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บัวลาย โซลาร์', ca: '020014189012', peaNo: '6100234511' },
+                { regDate: '22/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 5, sell: 'ขายไฟ', providerType: 'ติดตั้งกับ กฟภ.', providerName: 'กฟภ. (PEA Solar)', ca: '020014123456', peaNo: '5901122334' },
+                { regDate: '22/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'อีสานกรีนเอนเนอร์ยี่', ca: '020014156789', peaNo: '6200445566' },
+                { regDate: '21/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 5, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท ซันไลท์ จำกัด', ca: '020014198765', peaNo: '6400778899' },
+                { regDate: '20/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'โคราชโซลาร์เซลล์', ca: '020014111222', peaNo: '6001334455' },
+                { regDate: '19/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บัวลาย โซลาร์', ca: '020014133444', peaNo: '6100556677' },
+                { regDate: '18/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 5, sell: 'ขายไฟ', providerType: 'ติดตั้งกับ กฟภ.', providerName: 'กฟภ. (PEA Solar)', ca: '020014155666', peaNo: '6300667788' },
+                { regDate: '17/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท โซลาร์เทค จำกัด', ca: '020014177888', peaNo: '6200889900' },
+                { regDate: '16/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'เอ็นเนอร์ยี่พลัส', ca: '020014199000', peaNo: '5901990011' },
+                { regDate: '15/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'โคราชโซลาร์เซลล์', ca: '020014211122', peaNo: '6001122331' },
+                { regDate: '14/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'อีสานกรีนเอนเนอร์ยี่', ca: '020014222233', peaNo: '6100223344' },
+                { regDate: '13/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 5, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท ซันไลท์ จำกัด', ca: '020014233344', peaNo: '6200334455' },
+                { regDate: '12/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'ติดตั้งกับ กฟภ.', providerName: 'กฟภ. (PEA Solar)', ca: '020014244455', peaNo: '6300445566' },
+                { regDate: '11/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บัวลาย โซลาร์', ca: '020014255566', peaNo: '6400556677' },
+                { regDate: '10/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท โซลาร์เทค จำกัด', ca: '020014266677', peaNo: '5901667788' },
+                { regDate: '09/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'เอ็นเนอร์ยี่พลัส', ca: '020014277788', peaNo: '6001778899' },
+                { regDate: '08/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'โคราชโซลาร์เซลล์', ca: '020014288899', peaNo: '6100889900' },
+                { regDate: '07/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 5, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'อีสานกรีนเอนเนอร์ยี่', ca: '020014299900', peaNo: '6200990011' },
+                { regDate: '06/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท ซันไลท์ จำกัด', ca: '020014300011', peaNo: '6300001122' },
+                { regDate: '05/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'ติดตั้งกับ กฟภ.', providerName: 'กฟภ. (PEA Solar)', ca: '020014311122', peaNo: '6400112233' },
+                { regDate: '04/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บัวลาย โซลาร์', ca: '020014322233', peaNo: '5901223344' },
+                { regDate: '03/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท โซลาร์เทค จำกัด', ca: '020014333344', peaNo: '6001334456' },
+                { regDate: '02/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'เอ็นเนอร์ยี่พลัส', ca: '020014344455', peaNo: '6100445567' },
+                { regDate: '01/12/2569', status: 'ลงทะเบียนสำเร็จ', kw: 5, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'โคราชโซลาร์เซลล์', ca: '020014355566', peaNo: '6200556678' },
+                { regDate: '30/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'อีสานกรีนเอนเนอร์ยี่', ca: '020014366677', peaNo: '6300667789' },
+                { regDate: '28/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท ซันไลท์ จำกัด', ca: '020014377788', peaNo: '6400778890' },
+                { regDate: '26/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บัวลาย โซลาร์', ca: '020014388899', peaNo: '5901889901' },
+                { regDate: '25/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บริษัท โซลาร์เทค จำกัด', ca: '020014399900', peaNo: '6001990012' },
+                { regDate: '22/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'เอ็นเนอร์ยี่พลัส', ca: '020014400011', peaNo: '6100001123' },
+                { regDate: '20/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'โคราชโซลาร์เซลล์', ca: '020014411122', peaNo: '6200112234' },
+                { regDate: '18/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 3, sell: 'ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'อีสานกรีนเอนเนอร์ยี่', ca: '020014422233', peaNo: '6300223345' },
+                { regDate: '15/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ไม่ขายไฟ', providerType: 'จ้างผู้ให้บริการโดยตรง', providerName: 'บัวลาย โซลาร์', ca: '020014433344', peaNo: '6400334456' },
+                { regDate: '12/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ไม่ระบุ', providerType: 'ยังไม่ได้วางแผน', providerName: '-', ca: '020014444455', peaNo: '5901445567' },
+                { regDate: '10/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ไม่ระบุ', providerType: 'ยังไม่ได้วางแผน', providerName: '-', ca: '020014455566', peaNo: '6001556678' },
+                { regDate: '08/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ไม่ระบุ', providerType: 'ยังไม่ได้วางแผน', providerName: '-', ca: '020014466677', peaNo: '6100667789' },
+                { regDate: '05/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ไม่ระบุ', providerType: 'ยังไม่ได้วางแผน', providerName: '-', ca: '020014477788', peaNo: '6200778890' },
+                { regDate: '02/11/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ไม่ระบุ', providerType: 'ยังไม่ได้วางแผน', providerName: '-', ca: '020014488899', peaNo: '6300889901' },
+                { regDate: '30/10/2569', status: 'ลงทะเบียนสำเร็จ', kw: 2, sell: 'ไม่ระบุ', providerType: 'ยังไม่ได้วางแผน', providerName: '-', ca: '020014499900', peaNo: '6400990012' }
+            ],
+            // แท็บ 2: ตรวจสิทธิ์ไม่ผ่าน (18 ราย - ข้อมูลจริงจากรูปตาราง)
+            failed: [
+                { firstCheck: '27 ต.ค. 2569', lastCheck: '27 ต.ค. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '(ไม่ระบุ)' },
+                { firstCheck: '29 ต.ค. 2569', lastCheck: '29 ต.ค. 2569', count: 2, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '(ไม่ระบุ)' },
+                { firstCheck: '3 พ.ย. 2569', lastCheck: '3 พ.ย. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '(ไม่ระบุ)' },
+                { firstCheck: '29 พ.ย. 2569', lastCheck: '29 พ.ย. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020024744024' },
+                { firstCheck: '17 ธ.ค. 2569', lastCheck: '17 ธ.ค. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014131351' },
+                { firstCheck: '18 ธ.ค. 2569', lastCheck: '18 ธ.ค. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020022028064' },
+                { firstCheck: '21 ธ.ค. 2569', lastCheck: '21 ธ.ค. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014111219' },
+                { firstCheck: '22 ธ.ค. 2569', lastCheck: '22 ธ.ค. 2569', count: 2, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014181802' },
+                { firstCheck: '18 ธ.ค. 2569', lastCheck: '22 ธ.ค. 2569', count: 9, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014194308' },
+                { firstCheck: '23 ธ.ค. 2569', lastCheck: '23 ธ.ค. 2569', count: 5, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014183543' },
+                { firstCheck: '24 ธ.ค. 2569', lastCheck: '24 ธ.ค. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'ชื่อใน กฟภ. ไม่ตรงบัตร', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014108484' },
+                { firstCheck: '24 ธ.ค. 2569', lastCheck: '24 ธ.ค. 2569', count: 1, group: 'ประเภทผู้ใช้ไฟไม่เข้าเกณฑ์', reason: 'ไม่ใช่ประเภท 1 บ้านอยู่อาศัย', rule: 'R2', followUp: 'ยังไม่เคยติดตาม', ca: '020024534106' },
+                { firstCheck: '24 ธ.ค. 2569', lastCheck: '24 ธ.ค. 2569', count: 3, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014034522' },
+                { firstCheck: '24 ธ.ค. 2569', lastCheck: '24 ธ.ค. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020013940225' },
+                { firstCheck: '24 ธ.ค. 2569', lastCheck: '24 ธ.ค. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014138170' },
+                { firstCheck: '24 ธ.ค. 2569', lastCheck: '24 ธ.ค. 2569', count: 1, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014165398' },
+                { firstCheck: '25 ธ.ค. 2569', lastCheck: '25 ธ.ค. 2569', count: 2, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020014099266' },
+                { firstCheck: '22 ธ.ค. 2569', lastCheck: '25 ธ.ค. 2569', count: 3, group: 'ข้อมูลบัญชีไฟฟ้าไม่ตรง', reason: 'CA ไม่ใช่ของผู้ขอ', rule: 'R1', followUp: 'ยังไม่เคยติดตาม', ca: '020013972035' }
+            ],
+            // แท็บ 3: ผ่านแล้ว ยังไม่ลงทะเบียน (2 ราย ตามโจทย์)
+            pending: [
+                { passDate: '21/12/2569', daysPassed: 2, channel: 'ออนไลน์', followUp: 'ยังไม่เคยติดตาม', ca: '020014153111' },
+                { passDate: '07/12/2569', daysPassed: 16, channel: 'ออนไลน์', followUp: 'ยังไม่เคยติดตาม', ca: '(ไม่ระบุ)' }
+            ],
+            // แท็บ 4: ยกเลิกสิทธิ (1 ราย ตามโจทย์)
+            cancelled: [
+                { regNo: '101668123158', regDate: '27/10/2569', cancelDate: '02/11/2569', reason: 'ข้อมูลที่ลงทะเบียนไว้ไม่ถูกต้อง', reRegStatus: 'ยังไม่ลงทะเบียนใหม่', ca: '020029716845' }
+            ]
+        };
+
+        let activeTab = 'success';
+        let charts = {};
+
+        // ============================================================
+        // 2. ฟังก์ชันแจ้งเตือน (Toast Message Box)
+        // ============================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = type === 'success' ? 'bg-emerald-600 text-white' : (type === 'error' ? 'bg-rose-600 text-white' : 'bg-pea-purple text-white');
+            const icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info');
+            
+            const toast = document.createElement('div');
+            toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-heading transform transition-all duration-300 translate-x-full opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ============================================================
+        // 3. คำนวณ KPI และอัปเดตตัวเลขบนหน้าจอ
+        // ============================================================
+        function updateKPIs() {
+            const sLen = dashboardData.success.length;
+            const fLen = dashboardData.failed.length;
+            const pLen = dashboardData.pending.length;
+            const cLen = dashboardData.cancelled.length;
+            const total = sLen + fLen + pLen + cLen;
+
+            const totalKW = dashboardData.success.reduce((sum, item) => sum + (parseFloat(item.kw) || 0), 0);
+            const r1Count = dashboardData.failed.filter(item => item.rule === 'R1').length;
+            const r2Count = dashboardData.failed.filter(item => item.rule === 'R2').length;
+
+            document.getElementById('kpi-total').innerText = total.toLocaleString();
+            document.getElementById('kpi-success').innerText = sLen.toLocaleString();
+            document.getElementById('kpi-kw').innerText = Number.isInteger(totalKW) ? totalKW : totalKW.toFixed(1);
+            document.getElementById('kpi-failed').innerText = fLen.toLocaleString();
+            document.getElementById('kpi-r1').innerText = r1Count;
+            document.getElementById('kpi-r2').innerText = r2Count;
+            document.getElementById('kpi-pending').innerText = pLen.toLocaleString();
+            document.getElementById('kpi-cancelled').innerText = cLen.toLocaleString();
+
+            const pct = (n) => total > 0 ? ((n / total) * 100).toFixed(1) + '%' : '0%';
+            document.getElementById('kpi-success-pct').innerText = pct(sLen);
+            document.getElementById('kpi-failed-pct').innerText = pct(fLen);
+            document.getElementById('kpi-pending-pct').innerText = pct(pLen);
+            document.getElementById('kpi-cancelled-pct').innerText = pct(cLen);
+
+            // Update Badges & Chart Labels
+            document.getElementById('badge-success').innerText = sLen;
+            document.getElementById('badge-failed').innerText = fLen;
+            document.getElementById('badge-pending').innerText = pLen;
+            document.getElementById('badge-cancelled').innerText = cLen;
+
+            document.getElementById('chart-total-label').innerText = total;
+            document.getElementById('chart-success-label-1').innerText = sLen;
+            document.getElementById('chart-success-label-2').innerText = sLen;
+            document.getElementById('chart-failed-label').innerText = fLen;
+        }
+
+        // ============================================================
+        // 4. สร้างและอัปเดตกราฟ Chart.js
+        // ============================================================
+        function renderCharts() {
+            Chart.defaults.font.family = "'Sarabun', sans-serif";
+            Chart.defaults.color = '#4B5563';
+
+            // Destroy existing charts before re-rendering
+            Object.values(charts).forEach(chart => chart && chart.destroy());
+
+            // 1) Status Doughnut Chart
+            const ctxStatus = document.getElementById('statusChart').getContext('2d');
+            charts.status = new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ลงทะเบียนสำเร็จ', 'ตรวจสิทธิ์ไม่ผ่าน', 'ผ่านแล้ว ยังไม่ลงทะเบียน', 'ยกเลิกสิทธิ'],
+                    datasets: [{
+                        data: [
+                            dashboardData.success.length,
+                            dashboardData.failed.length,
+                            dashboardData.pending.length,
+                            dashboardData.cancelled.length
+                        ],
+                        backgroundColor: ['#10B981', '#F43F5E', '#F59E0B', '#9CA3AF'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 14, usePointStyle: true, font: { size: 12 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((ctx.raw / total) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ${ctx.raw} ราย (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2) Provider Selection Bar Chart
+            const pCounts = { 'จ้างผู้ให้บริการโดยตรง': 0, 'ติดตั้งกับ กฟภ.': 0, 'ยังไม่ได้วางแผน': 0 };
+            dashboardData.success.forEach(item => {
+                if (item.providerType && item.providerType.includes('โดยตรง')) pCounts['จ้างผู้ให้บริการโดยตรง']++;
+                else if (item.providerType && item.providerType.includes('กฟภ')) pCounts['ติดตั้งกับ กฟภ.']++;
+                else pCounts['ยังไม่ได้วางแผน']++;
+            });
+
+            const ctxProvider = document.getElementById('providerChart').getContext('2d');
+            charts.provider = new Chart(ctxProvider, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(pCounts),
+                    datasets: [{
+                        label: 'จำนวน (ราย)',
+                        data: Object.values(pCounts),
+                        backgroundColor: ['#74045F', '#C7911B', '#9CA3AF'],
+                        borderRadius: 8,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 5 }, grid: { color: '#F1F5F9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 3) Selling Mode Horizontal Bar Chart
+            const sCounts = { 'ขายไฟ': 0, 'ไม่ขายไฟ': 0, 'ไม่ระบุ': 0 };
+            dashboardData.success.forEach(item => {
+                if (item.sell === 'ขายไฟ') sCounts['ขายไฟ']++;
+                else if (item.sell === 'ไม่ขายไฟ') sCounts['ไม่ขายไฟ']++;
+                else sCounts['ไม่ระบุ']++;
+            });
+
+            const ctxSelling = document.getElementById('sellingChart').getContext('2d');
+            charts.selling = new Chart(ctxSelling, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(sCounts),
+                    datasets: [{
+                        data: Object.values(sCounts),
+                        backgroundColor: ['#74045F', '#F59E0B', '#CBD5E1'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 14, usePointStyle: true, font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+
+            // 4) Failure Reasons Bar Chart
+            const fCounts = { 'CA ไม่ใช่ของผู้ขอ (R1)': 0, 'ชื่อไม่ตรงบัตร (R1)': 0, 'ไม่ใช่บ้านอยู่อาศัย (R2)': 0 };
+            dashboardData.failed.forEach(item => {
+                if (item.reason.includes('ไม่ใช่ประเภท 1') || item.rule === 'R2') fCounts['ไม่ใช่บ้านอยู่อาศัย (R2)']++;
+                else if (item.reason.includes('ชื่อใน กฟภ.')) fCounts['ชื่อไม่ตรงบัตร (R1)']++;
+                else fCounts['CA ไม่ใช่ของผู้ขอ (R1)']++;
+            });
+
+            const ctxFailure = document.getElementById('failureChart').getContext('2d');
+            charts.failure = new Chart(ctxFailure, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(fCounts),
+                    datasets: [{
+                        label: 'จำนวน (ราย)',
+                        data: Object.values(fCounts),
+                        backgroundColor: ['#E11D48', '#F97316', '#8B5CF6'],
+                        borderRadius: 8,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { stepSize: 4 }, grid: { color: '#F1F5F9' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // 5. จัดการแท็บและการค้นหา/กรองข้อมูลตาราง
+        // ============================================================
+        function switchTab(tabName) {
+            activeTab = tabName;
+
+            // Update button styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-pea-purple', 'bg-white', 'text-pea-purple', '-mb-px', 'font-semibold');
+                btn.classList.add('border-transparent', 'text-gray-600', 'font-medium');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.add('border-pea-purple', 'bg-white', 'text-pea-purple', '-mb-px', 'font-semibold');
+            activeBtn.classList.remove('border-transparent', 'text-gray-600', 'font-medium');
+
+            // Toggle content visibility
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+
+            // Populate contextual filter dropdown
+            const filterSelect = document.getElementById('filter-select');
+            filterSelect.innerHTML = '<option value="ALL">แสดงทั้งหมด</option>';
+            if (tabName === 'success') {
+                filterSelect.innerHTML += `
+                    <option value="จ้างผู้ให้บริการโดยตรง">จ้างผู้ให้บริการโดยตรง</option>
+                    <option value="ติดตั้งกับ กฟภ.">ติดตั้งกับ กฟภ.</option>
+                    <option value="ยังไม่ได้วางแผน">ยังไม่ได้วางแผน</option>
+                    <option value="ขายไฟ">เฉพาะผู้ขายไฟ</option>
+                `;
+            } else if (tabName === 'failed') {
+                filterSelect.innerHTML += `
+                    <option value="R1">รหัสกฎ R1 (บัญชีไม่ตรง)</option>
+                    <option value="R2">รหัสกฎ R2 (ประเภทผู้ใช้ไฟ)</option>
+                `;
+            }
+
+            renderActiveTable();
+        }
+
+        function renderActiveTable() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const filterVal = document.getElementById('filter-select').value;
+            let count = 0;
+
+            if (activeTab === 'success') {
+                const tbody = document.getElementById('tbody-success');
+                const filtered = dashboardData.success.filter(row => {
+                    const matchQuery = !query || Object.values(row).some(v => String(v).toLowerCase().includes(query));
+                    const matchFilter = filterVal === 'ALL' || row.providerType === filterVal || row.sell === filterVal;
+                    return matchQuery && matchFilter;
+                });
+                count = filtered.length;
+                tbody.innerHTML = filtered.map((r, i) => `
+                    <tr class="hover:bg-pea-soft/40 transition-colors">
+                        <td class="px-4 py-3 text-center text-gray-500">${i + 1}</td>
+                        <td class="px-4 py-3 font-medium">${r.regDate}</td>
+                        <td class="px-4 py-3"><span class="bg-emerald-100 text-emerald-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">${r.status}</span></td>
+                        <td class="px-4 py-3 text-right font-semibold text-pea-purple">${r.kw}</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="text-xs px-2 py-0.5 rounded-md ${r.sell === 'ขายไฟ' ? 'bg-purple-100 text-pea-purple font-semibold' : (r.sell === 'ไม่ขายไฟ' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500')}">${r.sell}</span>
+                        </td>
+                        <td class="px-4 py-3">${r.providerType}</td>
+                        <td class="px-4 py-3 text-gray-600">${r.providerName}</td>
+                        <td class="px-4 py-3 font-mono text-xs">${r.ca}</td>
+                        <td class="px-4 py-3 font-mono text-xs">${r.peaNo}</td>
+                    </tr>
+                `).join('') || emptyRow(9);
+            } 
+            else if (activeTab === 'failed') {
+                const tbody = document.getElementById('tbody-failed');
+                const filtered = dashboardData.failed.filter(row => {
+                    const matchQuery = !query || Object.values(row).some(v => String(v).toLowerCase().includes(query));
+                    const matchFilter = filterVal === 'ALL' || row.rule === filterVal;
+                    return matchQuery && matchFilter;
+                });
+                count = filtered.length;
+                tbody.innerHTML = filtered.map((r, i) => `
+                    <tr class="hover:bg-rose-50/40 transition-colors">
+                        <td class="px-4 py-3 text-center text-gray-500">${i + 1}</td>
+                        <td class="px-4 py-3">${r.firstCheck}</td>
+                        <td class="px-4 py-3 font-medium">${r.lastCheck}</td>
+                        <td class="px-4 py-3 text-center font-semibold">${r.count}</td>
+                        <td class="px-4 py-3 text-gray-600">${r.group}</td>
+                        <td class="px-4 py-3 font-medium text-rose-700">${r.reason}</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md ${r.rule === 'R1' ? 'bg-rose-100 text-rose-700' : 'bg-purple-100 text-purple-700'}">${r.rule}</span>
+                        </td>
+                        <td class="px-4 py-3 text-gray-500">${r.followUp}</td>
+                        <td class="px-4 py-3 font-mono text-xs">${r.ca}</td>
+                    </tr>
+                `).join('') || emptyRow(9);
+            }
+            else if (activeTab === 'pending') {
+                const tbody = document.getElementById('tbody-pending');
+                const filtered = dashboardData.pending.filter(row => {
+                    return !query || Object.values(row).some(v => String(v).toLowerCase().includes(query));
+                });
+                count = filtered.length;
+                tbody.innerHTML = filtered.map((r, i) => `
+                    <tr class="hover:bg-amber-50/40 transition-colors">
+                        <td class="px-4 py-3 text-center text-gray-500">${i + 1}</td>
+                        <td class="px-4 py-3 font-medium">${r.passDate}</td>
+                        <td class="px-4 py-3 text-center font-bold text-amber-600">${r.daysPassed} วัน</td>
+                        <td class="px-4 py-3">${r.channel}</td>
+                        <td class="px-4 py-3"><span class="bg-amber-100 text-amber-700 text-xs px-2.5 py-0.5 rounded-full font-medium">${r.followUp}</span></td>
+                        <td class="px-4 py-3 font-mono text-xs">${r.ca}</td>
+                    </tr>
+                `).join('') || emptyRow(6);
+            }
+            else if (activeTab === 'cancelled') {
+                const tbody = document.getElementById('tbody-cancelled');
+                const filtered = dashboardData.cancelled.filter(row => {
+                    return !query || Object.values(row).some(v => String(v).toLowerCase().includes(query));
+                });
+                count = filtered.length;
+                tbody.innerHTML = filtered.map((r, i) => `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-4 py-3 text-center text-gray-500">${i + 1}</td>
+                        <td class="px-4 py-3 font-mono font-semibold text-gray-700">${r.regNo}</td>
+                        <td class="px-4 py-3">${r.regDate}</td>
+                        <td class="px-4 py-3 text-rose-600 font-medium">${r.cancelDate}</td>
+                        <td class="px-4 py-3">${r.reason}</td>
+                        <td class="px-4 py-3"><span class="bg-gray-200 text-gray-700 text-xs px-2.5 py-0.5 rounded-full">${r.reRegStatus}</span></td>
+                        <td class="px-4 py-3 font-mono text-xs">${r.ca}</td>
+                    </tr>
+                `).join('') || emptyRow(7);
+            }
+
+            document.getElementById('row-count-info').innerText = `แสดง ${count} รายการ`;
+        }
+
+        function emptyRow(colspan) {
+            return `<tr><td colspan="${colspan}" class="px-4 py-8 text-center text-gray-400"><i class="fa-regular fa-folder-open text-2xl mb-2 block"></i>ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
+        }
+
+        // ============================================================
+        // 6. อัปโหลดและอ่านไฟล์ Excel (.xlsx) ด้วย SheetJS
+        // ============================================================
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    let updatedCount = 0;
+
+                    workbook.SheetNames.forEach(sheetName => {
+                        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+                        if (rows.length === 0) return;
+
+                        if (sheetName.includes('สำเร็จ') || sheetName.toLowerCase().includes('success')) {
+                            dashboardData.success = rows.map(r => ({
+                                regDate: r['วันลงทะเบียน'] || r['วันที่ลงทะเบียน'] || '-',
+                                status: r['สถานะ'] || 'ลงทะเบียนสำเร็จ',
+                                kw: parseFloat(r['ขนาด (kW)'] || r['ขนาด'] || 0),
+                                sell: r['ขายไฟ'] || 'ไม่ระบุ',
+                                providerType: r['ผู้ให้บริการที่เลือก'] || r['แนวทาง'] || 'ยังไม่ได้วางแผน',
+                                providerName: r['ชื่อผู้ให้บริการ'] || '-',
+                                ca: String(r['CA'] || r['CA (เต็ม)'] || '(ไม่ระบุ)'),
+                                peaNo: String(r['รหัสเครื่องวัด (PEA No.)'] || r['PEA No.'] || '-')
+                            }));
+                            updatedCount += rows.length;
+                        } else if (sheetName.includes('ไม่ผ่าน') || sheetName.toLowerCase().includes('fail')) {
+                            dashboardData.failed = rows.map(r => ({
+                                firstCheck: r['ตรวจครั้งแรก'] || '-',
+                                lastCheck: r['ตรวจล่าสุด'] || '-',
+                                count: r['ตรวจไม่ผ่าน (ครั้ง)'] || r['จำนวนครั้งที่ตรวจ'] || 1,
+                                group: r['กลุ่มสาเหตุ'] || '-',
+                                reason: r['สาเหตุ'] || '-',
+                                rule: r['รหัสกฎ'] || 'R1',
+                                followUp: r['ผลการติดตาม'] || 'ยังไม่เคยติดตาม',
+                                ca: String(r['CA (เต็ม)'] || r['CA'] || '(ไม่ระบุ)')
+                            }));
+                            updatedCount += rows.length;
+                        } else if (sheetName.includes('ผ่านแล้ว') || sheetName.includes('ยังไม่ลง')) {
+                            dashboardData.pending = rows.map(r => ({
+                                passDate: r['ผ่านเมื่อ'] || '-',
+                                daysPassed: r['ผ่านมาแล้ว (วัน)'] || 0,
+                                channel: r['ช่องทาง'] || 'ออนไลน์',
+                                followUp: r['ผลการติดตาม'] || 'ยังไม่เคยติดตาม',
+                                ca: String(r['CA (เต็ม)'] || r['CA'] || '(ไม่ระบุ)')
+                            }));
+                            updatedCount += rows.length;
+                        } else if (sheetName.includes('ยกเลิก')) {
+                            dashboardData.cancelled = rows.map(r => ({
+                                regNo: String(r['เลขที่ลงทะเบียน'] || '-'),
+                                regDate: r['ลงทะเบียน'] || r['วันลงทะเบียน'] || '-',
+                                cancelDate: r['ยกเลิก'] || r['วันยกเลิก'] || '-',
+                                reason: r['เหตุผล'] || '-',
+                                reRegStatus: r['สถานะการลงใหม่'] || 'ยังไม่ลงทะเบียนใหม่',
+                                ca: String(r['CA (เต็ม)'] || r['CA'] || '(ไม่ระบุ)')
+                            }));
+                            updatedCount += rows.length;
+                        }
+                    });
+
+                    // Update timestamp
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString('th-TH');
+                    const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                    document.getElementById('last-updated-text').innerHTML = `<i class="fa-regular fa-clock mr-1 text-pea-goldLight"></i>อัปเดตจากไฟล์เมื่อ ${dateStr} เวลา ${timeStr} น.`;
+
+                    updateKPIs();
+                    renderCharts();
+                    switchTab(activeTab);
+
+                    showToast(`อัปเดตข้อมูลจากไฟล์ "${file.name}" สำเร็จ!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = ''; // Reset input
+        }
+
+        // ============================================================
+        // 7. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        // ============================================================
+        // 6. การเชื่อมต่อ Google Sheet ผ่าน Google Apps Script API
+        // ============================================================
+        const STORAGE_KEY_GAS_URL = 'https://script.google.com/macros/s/AKfycbyZzvMadfbZ4qRFozUqGwWevOw4NEgnDEH1AIbcwhvJYnH0yY_R724haNmr1Xjzl72E/exec';
+
+        function openSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            const savedUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || '';
+            document.getElementById('gas-url-input').value = savedUrl;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleGasCode() {
+            const container = document.getElementById('gas-code-container');
+            const chevron = document.getElementById('gas-code-chevron');
+            container.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function copyGasCode() {
+            const codeText = document.getElementById('gas-code-text').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกโค้ด Google Apps Script เรียบร้อยแล้ว!', 'success');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกได้ กรุณาเลือกข้อความแล้วกด Ctrl+C', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function setSourceBadge(isLive, updateTimeText) {
+            const badge = document.getElementById('data-source-badge');
+            const dot = document.getElementById('data-source-dot');
+            const text = document.getElementById('data-source-text');
+            const timeEl = document.getElementById('last-updated-text');
+
+            if (updateTimeText) {
+                timeEl.innerText = `อัปเดตล่าสุด: ${updateTimeText} น.`;
+            }
+
+            if (isLive) {
+                badge.className = 'inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 text-xs px-2.5 py-0.5 rounded-full';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                text.innerText = 'Google Sheet (Live)';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 bg-amber-500/20 border border-amber-300/40 text-amber-100 text-xs px-2.5 py-0.5 rounded-full';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-300';
+                text.innerText = 'ข้อมูลจำลองเริ่มต้น (24 ธ.ค. 2569)';
+            }
+        }
+
+        function clearSavedUrl() {
+            localStorage.removeItem(STORAGE_KEY_GAS_URL);
+            document.getElementById('gas-url-input').value = '';
+            closeSettingsModal();
+            setSourceBadge(false, '24/12/2569 17:34');
+            showToast('ล้างลิงก์แล้ว กรุณารีโหลดหน้าเพื่อกลับไปใช้ข้อมูลเริ่มต้น', 'info');
+        }
+
+        function saveAndFetchUrl() {
+            const url = document.getElementById('gas-url-input').value.trim();
+            if (!url) {
+                showToast('กรุณาวางลิงก์ Google Apps Script Web App URL', 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_GAS_URL, url);
+            closeSettingsModal();
+            fetchFromGoogleSheet(url);
+        }
+
+        function refreshFromGoogleSheet() {
+            const savedUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+            if (!savedUrl) {
+                openSettingsModal();
+                showToast('กรุณาตั้งค่าลิงก์ Google Apps Script URL ก่อนดึงข้อมูล', 'info');
+                return;
+            }
+            fetchFromGoogleSheet(savedUrl);
+        }
+
+        async function fetchFromGoogleSheet(url) {
+            const refreshIcon = document.getElementById('refresh-icon');
+            const btnRefresh = document.getElementById('btn-refresh');
+            refreshIcon.classList.add('fa-spin');
+            btnRefresh.disabled = true;
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+                const json = await res.json();
+
+                if (Array.isArray(json.success) && json.success.length > 0) {
+                    dashboardData.success = json.success.map(r => ({
+                        regDate: r['วันลงทะเบียน'] || r['วันที่ลงทะเบียน'] || '-',
+                        status: r['สถานะ'] || 'ลงทะเบียนสำเร็จ',
+                        kw: parseFloat(r['ขนาด (kW)'] || r['ขนาด'] || 0),
+                        sell: r['ขายไฟ'] || 'ไม่ระบุ',
+                        providerType: r['ผู้ให้บริการที่เลือก'] || r['แนวทาง'] || 'ยังไม่ได้วางแผน',
+                        providerName: r['ชื่อผู้ให้บริการ'] || '-',
+                        ca: String(r['CA (เต็ม)'] || r['CA'] || '(ไม่ระบุ)'),
+                        peaNo: String(r['รหัสเครื่องวัด (PEA No.)'] || r['PEA No.'] || '-')
+                    }));
+                }
+
+                if (Array.isArray(json.failed)) {
+                    dashboardData.failed = json.failed.map(r => ({
+                        firstCheck: r['ตรวจครั้งแรก'] || '-',
+                        lastCheck: r['ตรวจล่าสุด'] || '-',
+                        count: r['ตรวจไม่ผ่าน (ครั้ง)'] || r['จำนวนครั้งที่ตรวจ'] || 1,
+                        group: r['กลุ่มสาเหตุ'] || '-',
+                        reason: r['สาเหตุ'] || '-',
+                        rule: r['รหัสกฎ'] || 'R1',
+                        followUp: r['ผลการติดตาม'] || 'ยังไม่เคยติดตาม',
+                        ca: String(r['CA (เต็ม)'] || r['CA'] || '(ไม่ระบุ)')
+                    }));
+                }
+
+                if (Array.isArray(json.pending)) {
+                    dashboardData.pending = json.pending.map(r => ({
+                        passDate: r['ผ่านเมื่อ'] || '-',
+                        daysPassed: r['ผ่านมาแล้ว (วัน)'] || 0,
+                        channel: r['ช่องทาง'] || 'ออนไลน์',
+                        followUp: r['ผลการติดตาม'] || 'ยังไม่เคยติดตาม',
+                        ca: String(r['CA (เต็ม)'] || r['CA'] || '(ไม่ระบุ)')
+                    }));
+                }
+
+                if (Array.isArray(json.cancelled)) {
+                    dashboardData.cancelled = json.cancelled.map(r => ({
+                        regNo: String(r['เลขที่ลงทะเบียน'] || '-'),
+                        regDate: r['วันลงทะเบียน'] || r['ลงทะเบียน'] || '-',
+                        cancelDate: r['วันยกเลิก'] || r['ยกเลิก'] || '-',
+                        reason: r['เหตุผลยกเลิก'] || r['เหตุผล'] || '-',
+                        reRegStatus: r['ลงทะเบียนใหม่'] || r['สถานะการลงใหม่'] || 'ยังไม่ลงทะเบียนใหม่',
+                        ca: String(r['CA (เต็ม)'] || r['CA'] || '(ไม่ระบุ)')
+                    }));
+                }
+
+                const updateTime = json.updateTime || new Date().toLocaleString('th-TH');
+                setSourceBadge(true, updateTime);
+
+                updateKPIs();
+                renderCharts();
+                switchTab(activeTab);
+
+                showToast('ดึงข้อมูลล่าสุดจาก Google Sheet สำเร็จ!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('เชื่อมต่อ Google Sheet ไม่สำเร็จ กรุณาตรวจสอบลิงก์และสิทธิ์การเข้าถึง (Anyone)', 'error');
+            } finally {
+                refreshIcon.classList.remove('fa-spin');
+                btnRefresh.disabled = false;
+            }
+        }
+
+        // ============================================================
+        // 7. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        // ============================================================
+        window.onload = function() {
+            updateKPIs();
+            renderCharts();
+            switchTab('success');
+
+            // หากเคยบันทึกลิงก์ Google Apps Script ไว้ ให้ดึงข้อมูลล่าสุดอัตโนมัติ
+            const savedUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+            if (savedUrl) {
+                fetchFromGoogleSheet(savedUrl);
+            }
+        };
+    </script>
+</body>
+</html>
