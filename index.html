@@ -69,6 +69,9 @@
                 <button onclick="fetchGoogleSheetData()" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition border border-white/20">
                     <i class="fa-solid fa-rotate" id="refresh-icon"></i> รีเฟรชข้อมูล
                 </button>
+                <button onclick="downloadExcel()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+                    <i class="fa-solid fa-download"></i> ดาวน์โหลด Excel
+                </button>
                 <label class="inline-flex items-center gap-1.5 bg-pea-gold hover:bg-amber-600 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition cursor-pointer shadow-sm">
                     <i class="fa-solid fa-file-excel"></i> อัปโหลด Excel
                     <input type="file" id="excel-upload" accept=".xlsx,.xls" class="hidden">
@@ -213,7 +216,7 @@
     </main>
 
     <script>
-        // ลิงก์ Web App API ของคุณที่ฝังไว้ในโค้ดเรียบร้อยแล้ว
+        // ลิงก์ Web App API ที่ฝังไว้เป็นค่าเริ่มต้น
         const API_URL = 'https://script.google.com/macros/s/AKfycbyZzvMadfbZ4qRFozUqGwWevOw4NEgnDEH1AIbcwhvJYnH0yY_R724haNmr1Xjzl72E/exec';
 
         let dashboardData = {
@@ -258,6 +261,36 @@
                 el.className = 'rounded-xl p-4 text-sm flex items-start gap-3 border bg-emerald-50 border-emerald-200 text-emerald-800';
                 el.innerHTML = `<i class="fa-solid fa-circle-check mt-0.5"></i><div>${message}</div>`;
             }
+        }
+
+        // Export current dashboard data to Excel (.xlsx)
+        function downloadExcel() {
+            const totalRows = dashboardData.success.length + dashboardData.failed.length +
+                              dashboardData.passedNotReg.length + dashboardData.cancelled.length;
+            if (totalRows === 0) {
+                showBanner('error', 'ยังไม่มีข้อมูลให้ดาวน์โหลด กรุณารอให้ระบบโหลดข้อมูลจาก Google Sheet หรืออัปโหลดไฟล์ Excel ก่อน');
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            const addSheet = (sheetName, rows) => {
+                const ws = rows && rows.length > 0
+                    ? XLSX.utils.json_to_sheet(rows)
+                    : XLSX.utils.aoa_to_sheet([['ไม่มีข้อมูล']]);
+                XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            };
+
+            addSheet('ตรวจสิทธิ์ไม่ผ่าน', dashboardData.failed);
+            addSheet('ผ่านแล้ว ยังไม่ลงทะเบียน', dashboardData.passedNotReg);
+            addSheet('ยกเลิกสิทธิ', dashboardData.cancelled);
+            addSheet('ลงทะเบียนสำเร็จ', dashboardData.success);
+            addSheet('เงื่อนไข', dashboardData.conditions);
+
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const filename = `สรุปยอดโซลาร์ภาคประชาชน_กฟส_บัวลาย_${dateStr}.xlsx`;
+            XLSX.writeFile(wb, filename);
+            showBanner('success', `ดาวน์โหลดไฟล์ <b>${filename}</b> เรียบร้อยแล้ว`);
         }
 
         // Fetch live data from Google Apps Script Web App
